@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderFlow — AI Order Agent for Trade Professionals</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --dark: #0f0e0c;
+  --ink: #1a1916;
+  --mid: #5a5750;
+  --accent: #c8522a;
+  --accent2: #2a6b5a;
+  --gold: #d4a847;
+  --light-border: rgba(0,0,0,0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+}
+
+/* GRAIN */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* NAV */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 48px;
+  border-bottom: 1px solid var(--light-border);
+  position: sticky;
+  top: 0;
+  background: rgba(245,240,232,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-links a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mid);
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-cta {
+  background: var(--ink);
+  color: var(--cream) !important;
+  padding: 10px 22px;
+  border-radius: 6px;
+  font-size: 13px !important;
+  transition: background 0.2s !important;
+}
+.nav-cta:hover { background: var(--accent) !important; color: white !important; }
+
+/* HERO */
+.hero {
+  padding: 100px 48px 80px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 24px;
+  border: 1px solid rgba(200,82,42,0.25);
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: rgba(200,82,42,0.05);
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-subtitle {
+  font-size: 17px;
+  color: var(--mid);
+  line-height: 1.7;
+  margin-bottom: 40px;
+  font-weight: 400;
+  max-width: 440px;
+}
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  padding: 16px 32px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.2px;
+  transition: all 0.2s;
+  display: inline-block;
+  border: none;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+}
+.btn-primary:hover { background: #b34520; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,82,42,0.3); }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  padding: 16px 32px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1.5px solid var(--light-border);
+  transition: all 0.2s;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--ink); }
+
+/* HERO VISUAL */
+.hero-visual {
+  position: relative;
+}
+.phone-mock {
+  background: var(--dark);
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.05);
+  position: relative;
+  max-width: 280px;
+  margin: 0 auto;
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.phone-screen {
+  background: #13131a;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 16px;
+}
+.mock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.mock-logo {
+  font-family: 'Playfair Display', serif;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mock-pill {
+  background: rgba(74,222,128,0.15);
+  color: #4ade80;
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.mock-msg {
+  background: #1c1c28;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 10px;
+  color: #a0a0c0;
+  line-height: 1.5;
+  border-left: 2px solid #7c6af7;
+}
+.mock-msg strong { color: white; display: block; margin-bottom: 4px; font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; }
+.mock-arrow {
+  text-align: center;
+  color: #7c6af7;
+  font-size: 18px;
+  margin: 8px 0;
+  animation: pulse-arrow 1.5s ease-in-out infinite;
+}
+@keyframes pulse-arrow { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+.mock-result {
+  background: #1c1c28;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 10px;
+  color: #e8e8f0;
+  line-height: 1.6;
+  border: 1px solid rgba(74,222,128,0.2);
+}
+.mock-result strong { color: #4ade80; display: block; margin-bottom: 6px; font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; }
+.mock-item { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.mock-qty { color: #f7a26a; font-family: monospace; }
+.mock-sent {
+  background: rgba(74,222,128,0.1);
+  border: 1px solid rgba(74,222,128,0.25);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  font-size: 9px;
+  color: #4ade80;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.floating-badge {
+  position: absolute;
+  background: white;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-1 { top: -20px; right: -30px; animation: float 4s ease-in-out infinite 0.5s; }
+.badge-2 { bottom: 30px; left: -40px; animation: float 4s ease-in-out infinite 1s; }
+.badge-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.dot-green { background: #4ade80; }
+.dot-orange { background: #f7a26a; }
+
+/* DIVIDER */
+.divider-strip {
+  background: var(--ink);
+  color: var(--cream);
+  overflow: hidden;
+  padding: 20px 0;
+  white-space: nowrap;
+}
+.divider-inner {
+  display: inline-flex;
+  gap: 0;
+  animation: marquee 20s linear infinite;
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.divider-item {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 0 32px;
+  opacity: 0.6;
+}
+.divider-item span { color: var(--accent); opacity: 1; margin-right: 32px; }
+
+/* HOW IT WORKS */
+.section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 100px 48px;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 4vw, 50px);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin-bottom: 64px;
+  max-width: 560px;
+}
+.section-title em { font-style: italic; color: var(--accent); }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+.step {
+  background: white;
+  padding: 32px 28px;
+  position: relative;
+  border: 1px solid var(--light-border);
+}
+.step:first-child { border-radius: 12px 0 0 12px; }
+.step:last-child { border-radius: 0 12px 12px 0; }
+.step-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--light-border);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.step-icon { font-size: 28px; margin-bottom: 14px; }
+.step-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.step-desc { font-size: 13px; color: var(--mid); line-height: 1.6; }
+
+/* CHANNELS */
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 0;
+}
+.channel-card {
+  background: white;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 28px;
+  transition: all 0.2s;
+}
+.channel-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+.channel-icon { font-size: 32px; margin-bottom: 14px; }
+.channel-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.channel-desc { font-size: 13px; color: var(--mid); line-height: 1.6; }
+
+/* TWO COL */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.feature-list { display: flex; flex-direction: column; gap: 24px; }
+.feature-item { display: flex; gap: 16px; }
+.feature-icon {
+  width: 40px; height: 40px;
+  background: rgba(200,82,42,0.1);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.feature-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.feature-desc { font-size: 13px; color: var(--mid); line-height: 1.6; }
+
+.big-quote {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 20px;
+  padding: 40px;
+}
+.quote-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  color: var(--cream);
+}
+.quote-author { font-size: 12px; color: rgba(245,240,232,0.5); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.quote-stars { color: var(--gold); font-size: 16px; margin-bottom: 12px; }
+
+/* PRICING */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.pricing-card {
+  background: white;
+  border: 1px solid var(--light-border);
+  border-radius: 16px;
+  padding: 32px;
+  position: relative;
+  transition: all 0.2s;
+}
+.pricing-card.featured {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+  transform: scale(1.04);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.pricing-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border-radius: 20px;
+}
+.pricing-plan { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mid); margin-bottom: 12px; }
+.pricing-card.featured .pricing-plan { color: rgba(245,240,232,0.5); }
+.pricing-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.pricing-period { font-size: 13px; color: var(--mid); margin-bottom: 24px; }
+.pricing-card.featured .pricing-period { color: rgba(245,240,232,0.5); }
+.pricing-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.pricing-features li { font-size: 13px; display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.pricing-features li::before { content: '✓'; color: var(--accent2); font-weight: 700; flex-shrink: 0; }
+.pricing-card.featured .pricing-features li::before { color: #4ade80; }
+
+/* FAQ */
+.faq-list { display: flex; flex-direction: column; gap: 0; }
+.faq-item {
+  border-bottom: 1px solid var(--light-border);
+  padding: 24px 0;
+  cursor: pointer;
+}
+.faq-q {
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.faq-icon { font-size: 20px; flex-shrink: 0; transition: transform 0.2s; color: var(--mid); }
+.faq-a {
+  font-size: 14px;
+  color: var(--mid);
+  line-height: 1.7;
+  margin-top: 12px;
+  display: none;
+}
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+.faq-item.open .faq-a { display: block; }
+
+/* CTA SECTION */
+.cta-section {
+  background: var(--accent);
+  color: white;
+  padding: 100px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-section::before {
+  content: 'ORDERFLOW';
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-size: 180px;
+  font-weight: 900;
+  opacity: 0.07;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  letter-spacing: -5px;
+}
+.cta-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1.05;
+  margin-bottom: 20px;
+  position: relative;
+}
+.cta-subtitle { font-size: 17px; opacity: 0.85; margin-bottom: 40px; position: relative; max-width: 480px; margin-left: auto; margin-right: auto; }
+.cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
+.btn-white {
+  background: white;
+  color: var(--accent);
+  padding: 16px 36px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-block;
+  font-family: 'Syne', sans-serif;
+}
+.btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.btn-outline-white {
+  background: transparent;
+  color: white;
+  padding: 16px 36px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid rgba(255,255,255,0.4);
+  transition: all 0.2s;
+  display: inline-block;
+}
+.btn-outline-white:hover { border-color: white; }
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  color: rgba(245,240,232,0.4);
+  padding: 40px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: gap;
+  gap: 16px;
+  font-size: 13px;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--cream);
+  font-weight: 900;
+}
+.footer-logo span { color: var(--accent); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--cream);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.3);
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.modal-sub { font-size: 14px; color: var(--mid); margin-bottom: 28px; line-height: 1.5; }
+.modal-field { margin-bottom: 14px; }
+.modal-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--mid); margin-bottom: 6px; display: block; }
+.modal-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--light-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Syne', sans-serif;
+  outline: none;
+  background: white;
+  transition: border-color 0.2s;
+  color: var(--ink);
+}
+.modal-input:focus { border-color: var(--accent); }
+.modal-submit {
+  width: 100%;
+  margin-top: 8px;
+}
+.modal-close {
+  position: absolute;
+  top: 16px; right: 20px;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--mid);
+  background: none;
+  border: none;
+  line-height: 1;
+}
+.modal { position: relative; }
+.modal-note { font-size: 11px; color: var(--mid); text-align: center; margin-top: 12px; }
+.modal-success { text-align: center; padding: 20px 0; display: none; }
+.modal-success .emoji { font-size: 48px; margin-bottom: 16px; }
+.modal-success h3 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 8px; }
+.modal-success p { font-size: 14px; color: var(--mid); line-height: 1.6; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; gap: 48px; padding: 60px 24px; }
+  .hero-visual { order: -1; }
+  .section { padding: 72px 24px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .step:first-child { border-radius: 12px 0 0 0; }
+  .step:last-child { border-radius: 0 0 12px 12px; }
+  .channels-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; gap: 48px; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .pricing-card.featured { transform: none; }
+  .cta-section { padding: 72px 24px; }
+  footer { flex-direction: column; text-align: center; padding: 32px 24px; }
+}
+
+/* SCROLL ANIMATIONS */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Order<span>Flow</span></a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#" class="nav-cta" onclick="openModal(); return false;">Start Free Trial →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">⚡ AI-Powered · No Tech Skills Needed</div>
+    <h1 class="hero-title">Orders in.<br><em>Done.</em><br>Suppliers notified.</h1>
+    <p class="hero-subtitle">OrderFlow reads orders from WhatsApp, SMS and email — extracts the items, builds a supplier email, and sends it. Automatically. While you get on with your life.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary" onclick="openModal(); return false;">Start Free — 30 Days →</a>
+      <a href="#how" class="btn-ghost">See how it works</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-badge badge-1">
+      <span class="badge-dot dot-green"></span>Order sent to supplier ✓
+    </div>
+    <div class="phone-mock">
+      <div class="phone-screen">
+        <div class="mock-header">
+          <div class="mock-logo">OrderFlow</div>
+          <div class="mock-pill">AI LIVE</div>
+        </div>
+        <div class="mock-msg">
+          <strong>💬 WhatsApp · Marco</strong>
+          Ciao! Manda per favore: Parmigiano 1kg x3, Prosciutto 500g x5, Olio EVO 5L x2. Grazie!
+        </div>
+        <div class="mock-arrow">↓</div>
+        <div class="mock-result">
+          <strong>✅ AI Extracted</strong>
+          <div class="mock-item"><span>Parmigiano Reggiano 1kg</span><span class="mock-qty">×3</span></div>
+          <div class="mock-item"><span>Prosciutto crudo 500g</span><span class="mock-qty">×5</span></div>
+          <div class="mock-item"><span>Extra Virgin Olive Oil 5L</span><span class="mock-qty">×2</span></div>
+          <div class="mock-sent">📧 Sent to Milano Foods</div>
+        </div>
+      </div>
+    </div>
+    <div class="floating-badge badge-2">
+      <span class="badge-dot dot-orange"></span>3 channels connected
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="divider-strip">
+  <div class="divider-inner">
+    <span class="divider-item"><span>✦</span> WhatsApp Orders</span>
+    <span class="divider-item"><span>✦</span> SMS Orders</span>
+    <span class="divider-item"><span>✦</span> Email Orders</span>
+    <span class="divider-item"><span>✦</span> Any Language</span>
+    <span class="divider-item"><span>✦</span> Auto-send to Supplier</span>
+    <span class="divider-item"><span>✦</span> PDF Generated</span>
+    <span class="divider-item"><span>✦</span> Zero Manual Work</span>
+    <span class="divider-item"><span>✦</span> WhatsApp Orders</span>
+    <span class="divider-item"><span>✦</span> SMS Orders</span>
+    <span class="divider-item"><span>✦</span> Email Orders</span>
+    <span class="divider-item"><span>✦</span> Any Language</span>
+    <span class="divider-item"><span>✦</span> Auto-send to Supplier</span>
+    <span class="divider-item"><span>✦</span> PDF Generated</span>
+    <span class="divider-item"><span>✦</span> Zero Manual Work</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="reveal">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">From messy message to <em>supplier notified</em> in seconds</h2>
+  </div>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📩</div>
+      <div class="step-title">Client sends order</div>
+      <div class="step-desc">Via WhatsApp, SMS, email or web form — in any language, any format. Messy or formal, it doesn't matter.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🧠</div>
+      <div class="step-title">AI reads & extracts</div>
+      <div class="step-desc">Our AI reads the message, pulls out every product and quantity, and builds a clean structured order.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">✅</div>
+      <div class="step-title">You review (or skip)</div>
+      <div class="step-desc">Approve with one tap — or set fully automatic mode and the AI sends it straight without bothering you.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">🚀</div>
+      <div class="step-title">Supplier ships direct</div>
+      <div class="step-desc">The supplier receives a professional order email and ships straight to your client. You're completely done.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CHANNELS -->
+<section style="background: white; padding: 80px 0;">
+  <div class="section" style="padding-top: 0; padding-bottom: 0;">
+    <div class="reveal">
+      <div class="section-label">All channels</div>
+      <h2 class="section-title">Wherever your clients message you, <em>we're already there</em></h2>
+    </div>
+    <div class="channels-grid reveal">
+      <div class="channel-card">
+        <div class="channel-icon">💬</div>
+        <div class="channel-name">WhatsApp</div>
+        <div class="channel-desc">Connect your business WhatsApp number. Orders arriving as voice notes, photos, or text — all handled.</div>
+      </div>
+      <div class="channel-card">
+        <div class="channel-icon">📱</div>
+        <div class="channel-name">SMS</div>
+        <div class="channel-desc">A dedicated phone number for orders. Clients text in, AI reads it, suppliers get the order.</div>
+      </div>
+      <div class="channel-card">
+        <div class="channel-icon">📧</div>
+        <div class="channel-name">Email</div>
+        <div class="channel-desc">Connect your orders inbox. Every email scanned, processed, and forwarded as a clean PDF order.</div>
+      </div>
+      <div class="channel-card">
+        <div class="channel-icon">🌐</div>
+        <div class="channel-name">Web Form</div>
+        <div class="channel-desc">Give clients a branded ordering page. Structured input, zero confusion, instant processing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="two-col">
+    <div class="reveal">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Built for agents who <em>hate admin</em></h2>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">🤖</div>
+          <div>
+            <div class="feature-title">Fully automatic mode</div>
+            <div class="feature-desc">Set it and forget it. AI processes and sends to suppliers 24/7 without you lifting a finger.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🌍</div>
+          <div>
+            <div class="feature-title">Any language</div>
+            <div class="feature-desc">Italian, Spanish, French, Arabic — doesn't matter. AI reads it, outputs English to suppliers.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📄</div>
+          <div>
+            <div class="feature-title">Auto PDF generation</div>
+            <div class="feature-desc">Professional order PDF created and attached to every supplier email automatically.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📊</div>
+          <div>
+            <div class="feature-title">Order dashboard</div>
+            <div class="feature-desc">Every order tracked, searchable, with status. Know what's sent, pending, or needs attention.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="big-quote">
+        <div class="quote-stars">★★★★★</div>
+        <div class="quote-text">"I used to spend 3 hours a day copying orders into emails. Now I check my dashboard once in the morning and everything's already handled."</div>
+        <div class="quote-author">Marco T. · Food & Beverage Agent, Italy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section style="background: white; padding: 80px 0;" id="pricing">
+  <div class="section" style="padding-top: 0; padding-bottom: 0;">
+    <div class="reveal" style="text-align:center; margin-bottom: 0;">
+      <div class="section-label" style="text-align:center">Pricing</div>
+      <h2 class="section-title" style="margin: 0 auto 48px; text-align:center; max-width:100%">Simple pricing. <em>Cancel anytime.</em></h2>
+    </div>
+    <div class="pricing-grid reveal">
+      <div class="pricing-card">
+        <div class="pricing-plan">Starter</div>
+        <div class="pricing-price">£49</div>
+        <div class="pricing-period">per month</div>
+        <ul class="pricing-features">
+          <li>1 agent account</li>
+          <li>Up to 3 suppliers</li>
+          <li>WhatsApp + Email</li>
+          <li>100 orders/month</li>
+          <li>PDF generation</li>
+          <li>Basic dashboard</li>
+        </ul>
+        <a href="#" class="btn-primary" style="text-align:center; display:block" onclick="openModal(); return false;">Start Free Trial</a>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-plan">Pro</div>
+        <div class="pricing-price">£99</div>
+        <div class="pricing-period">per month</div>
+        <ul class="pricing-features">
+          <li>1 agent account</li>
+          <li>Unlimited suppliers</li>
+          <li>All 4 channels</li>
+          <li>Unlimited orders</li>
+          <li>Fully automatic mode</li>
+          <li>PDF + ERP sync</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="btn-primary" style="text-align:center; display:block; background:var(--accent);" onclick="openModal(); return false;">Start Free Trial</a>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-plan">White Label</div>
+        <div class="pricing-price">£499</div>
+        <div class="pricing-period">per month</div>
+        <ul class="pricing-features">
+          <li>Your own branding</li>
+          <li>Multiple agents</li>
+          <li>Client portal access</li>
+          <li>Custom domain</li>
+          <li>All Pro features</li>
+          <li>Dedicated support</li>
+        </ul>
+        <a href="#" class="btn-primary" style="text-align:center; display:block" onclick="openModal(); return false;">Get in Touch</a>
+      </div>
+    </div>
+    <p style="text-align:center; font-size:13px; color:var(--mid); margin-top:24px;" class="reveal">30-day free trial · No credit card required · Cancel anytime</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="two-col">
+    <div class="reveal">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Questions? <em>We've got you.</em></h2>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Do I need to be technical to use this? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Not at all. If you can use WhatsApp, you can use OrderFlow. Setup takes about 15 minutes and we walk you through every step.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What if my clients order in different languages? <span class="faq-icon">+</span></div>
+        <div class="faq-a">No problem. The AI handles Italian, Spanish, French, Arabic, and many more. It always outputs a clean English email to suppliers regardless of what language the client used.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Can the supplier ship directly to my client? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Yes — this is one of our best features. Enable "fully automatic" mode and the AI sends the complete order (including client delivery address) directly to the supplier. You don't need to be involved at all.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">What if I want to check before anything is sent? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Totally fine. Use "Review mode" — the AI processes and drafts everything, then waits for your one-tap approval before sending. You stay in control.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">Can I try it before paying? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Yes. Every plan starts with a 30-day free trial. No credit card needed upfront. If it doesn't save you time, cancel with one click — no questions asked.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">Stop typing orders.<br>Start growing.</h2>
+  <p class="cta-subtitle">Join agents already saving 10+ hours a week. Your first 30 days are completely free.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn-white" onclick="openModal(); return false;">Start Free Trial →</a>
+    <a href="mailto:hello@orderflow.io" class="btn-outline-white">Talk to us first</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Order<span>Flow</span></div>
+  <div>AI order management for trade agents</div>
+  <div>© 2025 OrderFlow. All rights reserved.</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modal-form-view">
+      <div class="modal-title">Start your free trial</div>
+      <div class="modal-sub">30 days free. No credit card. We'll set everything up with you.</div>
+      <div class="modal-field">
+        <label class="modal-label">Your name</label>
+        <input class="modal-input" type="text" placeholder="e.g. Marco Rossi" id="m-name">
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Email address</label>
+        <input class="modal-input" type="email" placeholder="you@yourcompany.com" id="m-email">
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">WhatsApp / Phone</label>
+        <input class="modal-input" type="tel" placeholder="+44 7700 900000" id="m-phone">
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Industry</label>
+        <select class="modal-input" id="m-industry">
+          <option value="">Select your industry…</option>
+          <option>Food & Beverage</option>
+          <option>Fashion & Wholesale</option>
+          <option>Building Materials</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <button class="btn-primary modal-submit" onclick="submitTrial()">Get Started Free →</button>
+      <div class="modal-note">We'll WhatsApp you within 24 hours to get you set up.</div>
+    </div>
+    <div class="modal-success" id="modal-success-view">
+      <div class="emoji">🎉</div>
+      <h3>You're in!</h3>
+      <p>We'll message you on WhatsApp within 24 hours to get your account set up. Get ready to never type another order manually.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// MODAL
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+function submitTrial() {
+  const name = document.getElementById('m-name').value.trim();
+  const email = document.getElementById('m-email').value.trim();
+  if (!name || !email) { alert('Please fill in your name and email.'); return; }
+  document.getElementById('modal-form-view').style.display = 'none';
+  document.getElementById('modal-success-view').style.display = 'block';
+}
+
+// FAQ
+function toggleFaq(el) {
+  el.classList.toggle('open');
+}
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
